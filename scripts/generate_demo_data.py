@@ -1,4 +1,4 @@
-"""Generate deterministic, synthetic telemetry for the initial detection rule."""
+"""Generate deterministic, synthetic telemetry for every documented detection rule."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from uuid import UUID, uuid5
 
-from monitor.schemas import AccountChangeEvent, IdentityEvent, TradeEvent
+from monitor.schemas import AccountChangeEvent, AuthenticationEvent, IdentityEvent, TradeEvent
 
 SEED = 20260817
 NAMESPACE = UUID("3b50ee43-f655-4f5b-a7fd-3e5c0cd736f1")
@@ -37,11 +37,17 @@ def ip_for(account_number: int, event_number: int, randomizer: random.Random) ->
 
 
 def generate_demo_data(output_dir: Path) -> None:
-    """Write seven benign days for 20 accounts and one injected travel scenario."""
+    """Write benign telemetry plus named, deterministic injected attack scenarios.
+
+    Injected scenarios are ``case-001-impossible-travel``,
+    ``case-002-mfa-fatigue``, ``case-003-risky-change``,
+    ``case-004-cancel-anomaly``, and ``case-005-afterhours-burst``.
+    """
     randomizer = random.Random(SEED)
     output_dir.mkdir(parents=True, exist_ok=True)
 
     identity_events: list[IdentityEvent] = []
+    authentication_events: list[AuthenticationEvent] = []
     trade_events: list[TradeEvent] = []
     account_changes: list[AccountChangeEvent] = []
 
@@ -95,12 +101,11 @@ def generate_demo_data(output_dir: Path) -> None:
             )
         )
 
-    # Inject a clear account-takeover signal after the benign seven-day window:
-    # Toronto to London in four hours is ~1,425 km/h, above the 900 km/h rule.
+    # case-001-impossible-travel: Toronto to London in four hours (~1,425 km/h).
     identity_events.extend(
         [
             IdentityEvent(
-                event_id=event_uuid("injected:toronto"),
+                event_id=event_uuid("case-001-impossible-travel:toronto"),
                 timestamp=START + timedelta(days=7, hours=16),
                 account_id="acct-007",
                 ip_address="198.51.100.77",
@@ -111,7 +116,7 @@ def generate_demo_data(output_dir: Path) -> None:
                 longitude=-79.3832,
             ),
             IdentityEvent(
-                event_id=event_uuid("injected:london"),
+                event_id=event_uuid("case-001-impossible-travel:london"),
                 timestamp=START + timedelta(days=7, hours=20),
                 account_id="acct-007",
                 ip_address="203.0.113.77",
@@ -124,7 +129,118 @@ def generate_demo_data(output_dir: Path) -> None:
         ]
     )
 
+    # case-002-mfa-fatigue: five rejected/expired pushes, then login success.
+    fatigue_start = START + timedelta(days=7, hours=18)
+    for attempt, outcome in enumerate(
+        (
+            "mfa_push_denied",
+            "mfa_push_timeout",
+            "mfa_push_denied",
+            "mfa_push_timeout",
+            "mfa_push_denied",
+        )
+    ):
+        authentication_events.append(
+            AuthenticationEvent(
+                event_id=event_uuid(f"case-002-mfa-fatigue:{attempt}"),
+                timestamp=fatigue_start + timedelta(minutes=attempt * 2),
+                account_id="acct-008",
+                ip_address="203.0.113.88",
+                device_id="device-008-new",
+                outcome=outcome,
+                method="push",
+            )
+        )
+    authentication_events.append(
+        AuthenticationEvent(
+            event_id=event_uuid("case-002-mfa-fatigue:success"),
+            timestamp=fatigue_start + timedelta(minutes=9),
+            account_id="acct-008",
+            ip_address="203.0.113.88",
+            device_id="device-008-new",
+            outcome="login_success",
+            method="password",
+        )
+    )
+
+    # case-003-risky-change: another impossible login followed by a new API key.
+    identity_events.extend(
+        [
+            IdentityEvent(
+                event_id=event_uuid("case-003-risky-change:toronto"),
+                timestamp=START + timedelta(days=7, hours=16),
+                account_id="acct-009",
+                ip_address="198.51.100.99",
+                device_id="device-009-primary",
+                city="Toronto",
+                country="CA",
+                latitude=43.6532,
+                longitude=-79.3832,
+            ),
+            IdentityEvent(
+                event_id=event_uuid("case-003-risky-change:london"),
+                timestamp=START + timedelta(days=7, hours=20),
+                account_id="acct-009",
+                ip_address="203.0.113.99",
+                device_id="device-009-new",
+                city="London",
+                country="GB",
+                latitude=51.5072,
+                longitude=-0.1276,
+            ),
+        ]
+    )
+    account_changes.append(
+        AccountChangeEvent(
+            event_id=event_uuid("case-003-risky-change:api-key"),
+            timestamp=START + timedelta(days=7, hours=20, minutes=15),
+            account_id="acct-009",
+            ip_address="203.0.113.99",
+            device_id="device-009-new",
+            change_type="api_key_created",
+            change_detail="Synthetic API key created after a flagged login.",
+        )
+    )
+
+    # case-004-cancel-anomaly: 8 cancellations among 12 order lifecycle events in one hour.
+    cancel_start = START + timedelta(days=7, hours=19)
+    for event_number in range(12):
+        trade_events.append(
+            TradeEvent(
+                event_id=event_uuid(f"case-004-cancel-anomaly:{event_number}"),
+                timestamp=cancel_start + timedelta(minutes=event_number * 4),
+                account_id="acct-010",
+                ip_address="198.51.100.10",
+                device_id="device-010-primary",
+                instrument="SPY",
+                side="buy",
+                quantity=25,
+                price=575.0,
+                order_type="limit",
+                event_type="order_cancelled" if event_number < 8 else "order_placed",
+            )
+        )
+
+    # case-005-afterhours-burst: three $20k+ placements at 17:00 ET within 15 minutes.
+    burst_start = START + timedelta(days=7, hours=21)
+    for event_number in range(3):
+        trade_events.append(
+            TradeEvent(
+                event_id=event_uuid(f"case-005-afterhours-burst:{event_number}"),
+                timestamp=burst_start + timedelta(minutes=event_number * 4),
+                account_id="acct-011",
+                ip_address="203.0.113.11",
+                device_id="device-011-new",
+                instrument="QQQ",
+                side="buy",
+                quantity=100,
+                price=510.0,
+                order_type="market",
+            )
+        )
+
     identity_events.sort(key=lambda event: event.timestamp)
+    authentication_events.sort(key=lambda event: event.timestamp)
     trade_events.sort(key=lambda event: event.timestamp)
     account_changes.sort(key=lambda event: event.timestamp)
 
@@ -137,6 +253,10 @@ def generate_demo_data(output_dir: Path) -> None:
         writer = csv.DictWriter(file, fieldnames=list(TradeEvent.model_fields))
         writer.writeheader()
         writer.writerows(event.model_dump(mode="json") for event in trade_events)
+
+    with (output_dir / "authentication_events.jsonl").open("w", encoding="utf-8") as file:
+        for event in authentication_events:
+            file.write(json.dumps(event.model_dump(mode="json"), sort_keys=True) + "\n")
 
     with (output_dir / "account_changes.jsonl").open("w", encoding="utf-8") as file:
         for event in account_changes:

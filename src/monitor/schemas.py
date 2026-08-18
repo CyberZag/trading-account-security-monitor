@@ -39,18 +39,36 @@ class IdentityEvent(SyntheticEvent):
     longitude: float = Field(ge=-180, le=180)
 
 
+class AuthenticationEvent(SyntheticEvent):
+    """An MFA push outcome or completed account login.
+
+    A successful login is represented separately from the enriched identity
+    telemetry so MFA sequences can be analyzed without inventing location data.
+    """
+
+    outcome: Literal["mfa_push_denied", "mfa_push_timeout", "login_success"]
+    method: Literal["push", "password"]
+
+
 class TradeEvent(SyntheticEvent):
-    """A synthetic order event; retained for future behavior-rule development."""
+    """A synthetic order placement or cancellation event."""
 
     instrument: str = Field(min_length=1)
     side: Literal["buy", "sell"]
     quantity: int = Field(gt=0)
     price: float = Field(gt=0)
     order_type: Literal["market", "limit"]
+    event_type: Literal["order_placed", "order_cancelled"] = "order_placed"
 
 
 class AccountChangeEvent(SyntheticEvent):
     """A security-relevant change to an account setting or recovery method."""
 
-    change_type: Literal["password_reset", "mfa_method_added", "recovery_email_changed"]
+    change_type: Literal[
+        "password_reset",
+        "mfa_method_added",
+        "recovery_email_changed",
+        "api_key_created",
+        "withdrawal_destination_added",
+    ]
     change_detail: str = Field(min_length=1)

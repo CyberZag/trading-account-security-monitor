@@ -29,9 +29,8 @@ def test_impossible_travel_rule_fires_on_injected_scenario(tmp_path: Path) -> No
     """The injected Toronto-to-London pair must produce an impossible-travel alert."""
     alerts = detect_impossible_travel(generated_identity_events(tmp_path))
 
-    assert len(alerts) == 1
-    alert = alerts[0]
-    assert alert.account_id == "acct-007"
+    assert len(alerts) == 2
+    alert = next(alert for alert in alerts if alert.account_id == "acct-007")
     assert alert.distance_km > 500
     assert alert.implied_speed_kmh > 900
 
