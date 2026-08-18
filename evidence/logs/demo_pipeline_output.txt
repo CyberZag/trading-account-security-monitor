@@ -1,0 +1,20 @@
+$ python scripts/generate_demo_data.py --seed 20260817
+Wrote deterministic synthetic telemetry to data/generated (seed=20260817)
+
+$ python scripts/run_pipeline.py
+Wrote 6 alerts and 5 cases to data/generated
+
+$ generated output counts
+account_changes.jsonl: 21
+alerts.json: 86
+authentication_events.jsonl: 6
+cases.json: 141
+identity_events.csv: 285
+trading_events.csv: 156
+
+$ generated Markdown case reports
+2a22ae6f-e242-5794-8279-f73139556e41.md
+3ea8f2a6-1adb-57aa-87ed-5d2407e2853a.md
+4e9f311f-c34c-5271-8018-0dfbc2a3e599.md
+86beee01-1537-50b5-970f-dd2b50dc2c59.md
+c02ea71f-3048-583c-ad66-dfb10a7dfd4b.md

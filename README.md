@@ -2,6 +2,10 @@
 
 A SIEM-style Python monitor that flags suspicious trading-account access using deterministic, synthetic event data.
 
+![Animated dashboard demo showing the alert queue, correlated case timeline, and rule coverage](evidence/demo.gif)
+
+*Day 7 demo evidence: a live Streamlit run over seeded synthetic data, showing the Alert Queue, Case Timeline, and Detection Coverage tabs.*
+
 ## Why this project
 
 This project turns day-trading domain knowledge into account-security detection practice: it looks for suspicious access around trading accounts, **not** market opportunities. It is **not a trading bot**, provides **no investment advice**, and uses **synthetic data only**.
@@ -30,7 +34,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -e .
-python scripts/generate_demo_data.py
+python scripts/generate_demo_data.py --seed 20260817
 python scripts/run_pipeline.py
 pytest -q
 ruff check .
@@ -55,7 +59,18 @@ The generator uses seed `20260817` and writes ignored output under `data/generat
 - [x] **Day 4:** cancel-to-order anomaly and after-hours high-notional burst detections.
 - [x] **Day 5:** alert correlation, Markdown case reporting, and synthetic evidence example.
 - [x] **Day 6:** Streamlit investigation dashboard and expanded test coverage.
-- [ ] **Day 7:** screen recording and final polish.
+- [x] **Day 7:** live dashboard demo evidence and final polish.
+
+## Demo evidence
+
+The committed [animated dashboard walkthrough](evidence/demo.gif) was captured from a local
+headless-browser session after the seeded generator and pipeline completed. Individual captures
+are available for the [Alert Queue](evidence/screenshots/alert_queue.png),
+[Case Timeline](evidence/screenshots/case_timeline.png), and
+[Detection Coverage](evidence/screenshots/detection_coverage.png). The accompanying
+[terminal capture](evidence/screenshots/pipeline_run.png) and
+[command log](evidence/logs/demo_pipeline_output.txt) record the actual run: **6 alerts**,
+**5 cases**, and the generated telemetry file counts.
 
 ## License
 

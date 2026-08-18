@@ -1,0 +1,3 @@
+Captured Alert Queue: evidence/screenshots/alert_queue.png
+Captured Case Timeline: evidence/screenshots/case_timeline.png
+Captured Detection Coverage: evidence/screenshots/detection_coverage.png

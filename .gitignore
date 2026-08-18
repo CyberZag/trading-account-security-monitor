@@ -16,3 +16,7 @@ venv/
 # Generated demo data
 data/generated/
 !data/generated/.gitkeep
+
+# Ephemeral local dashboard process state
+evidence/logs/streamlit.log
+evidence/logs/streamlit.pid

@@ -36,14 +36,14 @@ def ip_for(account_number: int, event_number: int, randomizer: random.Random) ->
     )
 
 
-def generate_demo_data(output_dir: Path) -> None:
+def generate_demo_data(output_dir: Path, seed: int = SEED) -> None:
     """Write benign telemetry plus named, deterministic injected attack scenarios.
 
     Injected scenarios are ``case-001-impossible-travel``,
     ``case-002-mfa-fatigue``, ``case-003-risky-change``,
     ``case-004-cancel-anomaly``, and ``case-005-afterhours-burst``.
     """
-    randomizer = random.Random(SEED)
+    randomizer = random.Random(seed)
     output_dir.mkdir(parents=True, exist_ok=True)
 
     identity_events: list[IdentityEvent] = []
@@ -272,9 +272,15 @@ def main() -> None:
         default=Path("data/generated"),
         help="directory for generated synthetic files (default: data/generated)",
     )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=SEED,
+        help=f"random seed for reproducible synthetic telemetry (default: {SEED})",
+    )
     args = parser.parse_args()
-    generate_demo_data(args.output_dir)
-    print(f"Wrote deterministic synthetic telemetry to {args.output_dir}")
+    generate_demo_data(args.output_dir, seed=args.seed)
+    print(f"Wrote deterministic synthetic telemetry to {args.output_dir} (seed={args.seed})")
 
 
 if __name__ == "__main__":
