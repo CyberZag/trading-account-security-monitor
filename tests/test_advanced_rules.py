@@ -1,4 +1,4 @@
-"""Positive and negative coverage for Day 3–4 detection rules."""
+"""Positive and negative coverage for MFA fatigue, risky account change, cancel ratio, and after-hours burst."""
 
 from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid5
