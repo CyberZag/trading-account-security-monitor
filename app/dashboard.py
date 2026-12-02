@@ -11,7 +11,7 @@ import streamlit as st
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = PROJECT_ROOT / "data" / "generated"
 
-st.set_page_config(page_title="Account Security Monitor", page_icon="🛡️", layout="wide")
+st.set_page_config(page_title="Account Security Monitor", layout="wide")
 
 
 def load_json(filename: str) -> list[dict[str, object]]:
