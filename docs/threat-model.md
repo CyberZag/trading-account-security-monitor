@@ -14,7 +14,7 @@
 3. The attacker submits orders that diverge from the account's normal behavior.
 4. The attacker attempts to blend in by using a known device or a proxy.
 
-Day 1–2 implements only the first path: impossible travel between two identity events.
+Impossible travel covers the first path. A new API key, withdrawal destination, or MFA method after an impossible-travel alert covers part of the second path. Password resets and recovery-email changes are not flagged. The cancel-ratio and after-hours rules cover order activity on the third path. The fourth path is not detected.
 
 ## Telemetry sources
 

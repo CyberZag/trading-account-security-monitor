@@ -6,7 +6,7 @@ Run `python scripts/generate_demo_data.py --seed 20260817` followed by `python s
 to recreate ignored working evidence under `data/generated/`. The committed
 `sample_case_report.md` is a representative, deterministic example for portfolio review.
 
-## Day 7 captured evidence
+## Captured evidence
 
 - `demo.gif` is a three-frame, two-seconds-per-frame walkthrough of the running dashboard.
 - `screenshots/alert_queue.png`, `screenshots/case_timeline.png`, and
